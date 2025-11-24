@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D BudPro V17.1 Architect</title>
+    <title>3D BudPro V17.2 Refined</title>
     
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
@@ -26,17 +26,46 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap');
         
-        :root { --primary: #06b6d4; --bg-color: #0f172a; --card-bg: #1e293b; --text-main: #e2e8f0; }
-        .theme-oled { --bg-color: #000000; --card-bg: #121212; }
+        :root {
+            --primary: #06b6d4; 
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --input-bg: #0f172a;
+            --border-color: #334155;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        .theme-oled {
+            --bg-color: #000000;
+            --card-bg: #121212;
+            --input-bg: #000000;
+            --border-color: #262626;
+            --text-muted: #525252;
+        }
+        
         .theme-halloween { --primary: #f97316; }
         .theme-christmas { --primary: #ef4444; }
         
-        body { background-color: var(--bg-color); font-family: 'Rajdhani', sans-serif; color: var(--text-main); transition: background-color 0.5s ease; overscroll-behavior: none; }
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overscroll-behavior: none;
+        }
+
+        /* Clases Dinámicas para OLED */
+        .bg-surface { background-color: var(--card-bg); }
+        .bg-base { background-color: var(--bg-color); }
+        .border-dyn { border-color: var(--border-color); }
+        .input-dyn { background-color: var(--input-bg); border-color: var(--border-color); color: var(--text-main); }
+        
         .font-cyber { font-family: 'Orbitron', sans-serif; }
         .neon-text { text-shadow: 0 0 5px var(--primary); }
         
         /* Loader */
-        .loader-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 100; display: flex; flex-direction: column; justify-content: center; items-center; }
+        .loader-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 100; display: flex; flex-direction: column; justify-content: center; items-center; }
         .printer-frame { width: 120px; height: 120px; border-bottom: 4px solid #334155; position: relative; display: flex; justify-content: center; align-items: flex-end; }
         .print-head-assembly { position: absolute; bottom: 100%; left: 50%; width: 40px; height: 35px; background: #475569; border-radius: 4px; transform: translateX(-50%); animation: printMove 2s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; z-index: 10; }
         .print-nozzle { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #f59e0b; }
@@ -52,15 +81,13 @@
         .gcode-progress-fill { height: 100%; background: var(--primary); border-radius: 4px; position: relative; transition: width 1s ease-in-out; box-shadow: 0 0 8px var(--primary); }
         .gcode-nozzle-tip { position: absolute; top: -6px; right: -4px; width: 8px; height: 12px; background: #94a3b8; clip-path: polygon(20% 0%, 80% 0%, 100% 70%, 50% 100%, 0% 70%); z-index: 10; transition: right 1s ease-in-out; }
 
-        /* Scrollbar & Inputs */
+        /* Inputs */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-        
         select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2rem; appearance: none; }
         .product-card-img { mask-image: linear-gradient(to bottom, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%); }
-        .label-fixed { font-size: 9px; color: #94a3b8; font-weight: bold; display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .label-fixed { font-size: 9px; color: var(--text-muted); font-weight: bold; display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
     </style>
 </head>
 <body>
@@ -92,7 +119,8 @@
                     const mesh = new THREE.Mesh(geometry, material); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
                     const gridHelper = new THREE.GridHelper(100, 20, 0x334155, 0x334155); scene.add(gridHelper);
                     const animate = () => { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }; animate();
-                    setTimeout(() => { if(onSnapshot) onSnapshot(renderer.domElement.toDataURL('image/png')); }, 1500);
+                    // SNAPSHOT CON BAJA CALIDAD PARA NO LLENAR LOCALSTORAGE
+                    setTimeout(() => { if(onSnapshot) onSnapshot(renderer.domElement.toDataURL('image/jpeg', 0.5)); }, 2000);
                 });
                 return () => { URL.revokeObjectURL(url); if(mountRef.current) mountRef.current.innerHTML = ''; };
             }, [file]);
@@ -119,6 +147,7 @@
             </div>
         );
 
+        // --- ICONOS SVG ---
         const Icons = {
             Printer: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>,
             Calc: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8"></path><path d="M8 10h8"></path><path d="M8 14h8"></path><path d="M8 18h8"></path></svg>,
@@ -168,20 +197,25 @@
             
             const [manualProd, setManualProd] = useState({ name: '', grams: 0, hours: 0, minutes: 0, image: null, stlFile: null, manualImage: false });
             const [manualFormOpen, setManualFormOpen] = useState(false);
+            const [editingCatalogId, setEditingCatalogId] = useState(null); // Nuevo para editar catalogo
+            
             const [newPrinter, setNewPrinter] = useState({ name: '', watts: 350, price: 0 });
             const [editingPrinterId, setEditingPrinterId] = useState(null);
+            
             const [labelData, setLabelData] = useState(null);
             const [zoomImage, setZoomImage] = useState(null);
+            const [snapshotPending, setSnapshotPending] = useState(false); // Para bloquear guardado
+            
             const fileInputRef = useRef(null);
             const stlInputRef = useRef(null);
 
             // --- INIT ---
             useEffect(() => {
                 const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
-                const c = load('bp171_config'); if(c) setConfig(c);
-                const i = load('bp171_inventory'); if(i) setInventory(i);
-                const h = load('bp171_history'); if(h) setHistory(h);
-                try { const cat = load('bp171_catalog'); if(cat) setCatalog(cat); } catch(e){}
+                const c = load('bp172_config'); if(c) setConfig(c);
+                const i = load('bp172_inventory'); if(i) setInventory(i);
+                const h = load('bp172_history'); if(h) setHistory(h);
+                try { const cat = load('bp172_catalog'); if(cat) setCatalog(cat); } catch(e){}
 
                 const month = new Date().getMonth();
                 if (month === 9) document.body.classList.add('theme-halloween');
@@ -191,10 +225,10 @@
             }, []);
 
             useEffect(() => {
-                localStorage.setItem('bp171_config', JSON.stringify(config));
-                localStorage.setItem('bp171_inventory', JSON.stringify(inventory));
-                localStorage.setItem('bp171_history', JSON.stringify(history));
-                try { localStorage.setItem('bp171_catalog', JSON.stringify(catalog)); } catch(e){}
+                localStorage.setItem('bp172_config', JSON.stringify(config));
+                localStorage.setItem('bp172_inventory', JSON.stringify(inventory));
+                localStorage.setItem('bp172_history', JSON.stringify(history));
+                try { localStorage.setItem('bp172_catalog', JSON.stringify(catalog)); } catch(e){}
                 if (oledMode) document.body.classList.add('theme-oled'); else document.body.classList.remove('theme-oled');
             }, [config, inventory, history, catalog, oledMode]);
 
@@ -202,7 +236,7 @@
             const triggerHaptic = () => { if (navigator.vibrate) navigator.vibrate(50); };
             const parseVal = (v) => parseFloat(v) || 0;
 
-            // --- CALCULATIONS ---
+            // --- CORE LOGIC ---
             const activePrinters = config.printers.length || 1;
             const monthlyHours = parseVal(config.dailyHours) * parseVal(config.daysPerMonth);
             const goalPerPrinter = parseVal(config.monthlyGoal) / activePrinters;
@@ -260,6 +294,7 @@
             };
             const result = calculateSingleItem(printData);
 
+            // --- ACTIONS ---
             const addToCart = () => { if (!printData.pieceName) return alert("Falta nombre"); triggerHaptic(); setCart([...cart, { ...printData, result }]); setPrintData({...printData, pieceName: '', quantity: 1, isMultiColor: false, extraFilaments: []}); };
             const confirmSale = () => {
                 triggerHaptic(); confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#06b6d4', '#9333ea', '#ffffff'] });
@@ -276,14 +311,61 @@
                 setCart([]);
             };
 
-            // --- CATALOG 3D ---
-            const handleStlUpload = (e) => { if(e.target.files[0]) { setManualProd({ ...manualProd, stlFile: e.target.files[0], manualImage: false }); } };
+            // --- CATALOG LOGIC ---
+            const handleStlUpload = (e) => { if(e.target.files[0]) { setManualProd({ ...manualProd, stlFile: e.target.files[0], manualImage: false }); setSnapshotPending(true); } };
+            const handleManualImage = (e) => { if(e.target.files[0]){ const r = new FileReader(); r.onload = (ev) => setManualProd({...manualProd, image: ev.target.result, manualImage: true, stlFile: null}); r.readAsDataURL(e.target.files[0]); }};
+            
             const saveManualToCatalog = () => { 
                 if(!manualProd.name) return; 
-                setCatalog([...catalog, { id: Date.now(), name: manualProd.name, image: manualProd.image, data: { grams: manualProd.grams, hours: manualProd.hours, minutes: manualProd.minutes, pieceName: manualProd.name } }]); 
+                const newItem = { id: editingCatalogId || Date.now(), name: manualProd.name, image: manualProd.image, data: { grams: manualProd.grams, hours: manualProd.hours, minutes: manualProd.minutes, pieceName: manualProd.name } };
+                
+                if (editingCatalogId) {
+                    setCatalog(catalog.map(c => c.id === editingCatalogId ? newItem : c));
+                    setEditingCatalogId(null);
+                } else {
+                    setCatalog([...catalog, newItem]); 
+                }
                 setManualFormOpen(false); setManualProd({ name: '', grams: 0, hours: 0, minutes: 0, image: null, stlFile: null, manualImage: false }); 
             };
+
+            const editCatalogItem = (item) => {
+                setManualProd({ 
+                    name: item.name, 
+                    image: item.image, 
+                    grams: item.data.grams, 
+                    hours: item.data.hours, 
+                    minutes: item.data.minutes, 
+                    stlFile: null, 
+                    manualImage: !!item.image 
+                });
+                setEditingCatalogId(item.id);
+                setManualFormOpen(true);
+            };
+
             const loadFromCatalog = (item) => { setPrintData(prev => ({ ...prev, ...item.data })); setView('calculator'); };
+
+            // --- PRINTERS LOGIC ---
+            const addPrinter = () => {
+                if(!newPrinter.name) return;
+                if (editingPrinterId) { 
+                    setConfig({ ...config, printers: config.printers.map(p => p.id === editingPrinterId ? { ...newPrinter, id: editingPrinterId } : p) }); 
+                    setEditingPrinterId(null); 
+                } else { 
+                    setConfig({...config, printers: [...(config.printers || []), { ...newPrinter, id: Date.now() }]}); 
+                }
+                setNewPrinter({ name: '', watts: 350, price: 0 });
+            };
+            
+            const startEditPrinter = (p) => {
+                setNewPrinter({ name: p.name, watts: p.watts, price: p.price });
+                setEditingPrinterId(p.id);
+            };
+
+            const deletePrinter = (id) => { 
+                if(config.printers.length <= 1) return alert("Mínimo 1"); 
+                setConfig({...config, printers: config.printers.filter(p => p.id !== id)});
+                if(editingPrinterId === id) { setEditingPrinterId(null); setNewPrinter({ name: '', watts: 350, price: 0 }); }
+            };
 
             // --- STATS ---
             const calculateStats = () => {
@@ -295,20 +377,16 @@
             const stats = calculateStats();
             const progressPercent = Math.min((stats.grandTotalNet / parseVal(config.monthlyGoal)) * 100, 100);
 
-            // --- INVENTORY & CONFIG ---
+            // --- INVENTORY ---
             const saveInventory = () => { if(!invForm.color) return; if (editingInvId) { setInventory(inventory.map(i => i.id === editingInvId ? { ...i, ...invForm } : i)); setEditingInvId(null); } else { setInventory([...inventory, {id: Date.now(), ...invForm}]); } setInvForm({ matId: 1, color: '', rollCost: 300, initialWeight: 1000, currentWeight: 1000, count: 1 }); };
-            const addPrinter = () => { if(!newPrinter.name) return; if (editingPrinterId) { setConfig({ ...config, printers: config.printers.map(p => p.id === editingPrinterId ? { ...newPrinter, id: editingPrinterId } : p) }); setEditingPrinterId(null); } else { setConfig({...config, printers: [...(config.printers || []), { ...newPrinter, id: Date.now() }]}); } setNewPrinter({ name: '', watts: 350, price: 0 }); };
-            const deletePrinter = (id) => { if(config.printers.length <= 1) return alert("Mínimo 1"); setConfig({...config, printers: config.printers.filter(p => p.id !== id)}); };
-            const handleManualImage = (e) => { if(e.target.files[0]){ const r = new FileReader(); r.onload = (ev) => setManualProd({...manualProd, image: ev.target.result, manualImage: true, stlFile: null}); r.readAsDataURL(e.target.files[0]); }};
-            
             const addExtraFilament = () => setPrintData(prev => ({ ...prev, extraFilaments: [...(prev.extraFilaments || []), { invId: '', grams: 0 }] }));
             const updateExtraFilament = (idx, field, val) => { const n = [...printData.extraFilaments]; n[idx][field] = val; setPrintData(prev => ({ ...prev, extraFilaments: n })); };
             const removeExtraFilament = (idx) => { const newExtras = printData.extraFilaments.filter((_, i) => i !== idx); setPrintData(prev => ({ ...prev, extraFilaments: newExtras })); };
 
-            if (loading) return <div className="loader-container"><div className="printer-frame"><div className="print-head-assembly"><div className="print-fan"></div><div className="print-nozzle"></div></div><div className="printed-object"></div></div><div className="text-cyan-500 font-cyber mt-8 tracking-widest animate-pulse text-xs">CARGANDO V17.1...</div></div>;
+            if (loading) return <div className="loader-container"><div className="printer-frame"><div className="print-head-assembly"><div className="print-fan"></div><div className="print-nozzle"></div></div><div className="printed-object"></div></div><div className="text-cyan-500 font-cyber mt-8 tracking-widest animate-pulse text-xs">CARGANDO...</div></div>;
 
             return (
-                <div className="min-h-screen flex flex-col md:flex-row bg-slate-900 text-slate-200 font-sans">
+                <div className="min-h-screen flex flex-col md:flex-row bg-base text-slate-200 font-sans">
                     {zoomImage && <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setZoomImage(null)}><img src={zoomImage} className="max-w-full max-h-full rounded border-2 border-cyan-500"/></div>}
                     {labelData && <div id="print-area" className="hidden p-4 border-2 border-black font-mono text-xs w-64 visible-print">
                         <div className="text-center font-bold text-lg mb-2">BUDPRO 3D</div><div className="border-b border-black mb-2"></div>
@@ -318,124 +396,93 @@
                         <div className="flex justify-between font-bold text-sm"><span>TOTAL:</span><span>${labelData.total.toFixed(2)}</span></div>
                     </div>}
 
-                    {/* === SIDEBAR (DESKTOP) / HEADER (MOBILE) === */}
-                    <div className="md:w-64 bg-slate-950 border-r border-gray-800 flex flex-col justify-between z-20 shrink-0">
-                        
-                        {/* Brand Area */}
-                        <div className="p-4 border-b border-gray-800 flex justify-between items-center md:block">
-                            <div>
-                                <h1 className="text-xl font-cyber text-theme tracking-widest flex items-center gap-2"><Icons.Printer/> BUDPRO</h1>
-                                <div className="text-[10px] text-gray-500 mt-1 hidden md:block">VERSION 17.1 ARCHITECT</div>
-                            </div>
-                            <div className="md:hidden text-right">
-                                <div className="w-24 h-2 bg-gray-800 rounded-full relative overflow-hidden mb-1"><GCodeProgress percent={progressPercent} /></div>
-                                <div className="text-[9px] text-green-400">${stats.grandTotalNet.toFixed(0)} / ${config.monthlyGoal}</div>
-                            </div>
+                    {/* SIDEBAR */}
+                    <div className="md:w-64 bg-surface border-r border-dyn flex flex-col justify-between z-20 shrink-0">
+                        <div className="p-4 border-b border-dyn flex justify-between items-center md:block">
+                            <div><h1 className="text-xl font-cyber text-theme tracking-widest flex items-center gap-2"><Icons.Printer/> BUDPRO</h1><div className="text-[10px] text-gray-500 mt-1 hidden md:block">V17.2 REFINED</div></div>
+                            <div className="md:hidden text-right"><div className="w-24 h-2 bg-base rounded-full relative overflow-hidden mb-1"><GCodeProgress percent={progressPercent} /></div><div className="text-[9px] text-green-400">${stats.grandTotalNet.toFixed(0)}</div></div>
                             <button onClick={() => setOledMode(!oledMode)} className="md:hidden p-2 rounded-full text-gray-400"><Icons.Moon/></button>
                         </div>
-
-                        {/* Nav Links */}
                         <div className="hidden md:flex flex-col p-2 gap-1 overflow-y-auto flex-1">
                             {[{id:'calculator', l:'Calculadora', i:<Icons.Calc/>}, {id:'inventory', l:'Inventario', i:<Icons.Box/>}, {id:'catalog', l:'Catálogo', i:<Icons.Catalog/>}, {id:'stats', l:'Estadísticas', i:<Icons.Stats/>}, {id:'history', l:'Historial', i:<Icons.History/>}, {id:'config', l:'Ajustes', i:<Icons.Config/>}].map(btn => (
-                                <button key={btn.id} onClick={() => setView(btn.id)} className={`p-3 rounded-lg flex items-center gap-3 text-sm transition-all ${view === btn.id ? 'bg-theme text-white shadow-lg' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}`}>
-                                    {btn.i} <span className="font-bold">{btn.l}</span>
-                                </button>
+                                <button key={btn.id} onClick={() => setView(btn.id)} className={`p-3 rounded-lg flex items-center gap-3 text-sm transition-all ${view === btn.id ? 'bg-theme text-white shadow-lg' : 'text-gray-400 hover:bg-white/10 hover:text-white'}`}>{btn.i} <span className="font-bold">{btn.l}</span></button>
                             ))}
                         </div>
-
-                        {/* Desktop Bottom Stats */}
-                        <div className="hidden md:block p-4 border-t border-gray-800 bg-slate-900/50">
-                            <div className="text-xs text-gray-400 font-bold mb-2">META MENSUAL</div>
-                            <GCodeProgress percent={progressPercent} />
-                            <div className="flex justify-between text-[10px] mt-1 text-gray-500">
-                                <span>${stats.grandTotalNet.toFixed(0)}</span>
-                                <span>${config.monthlyGoal}</span>
-                            </div>
-                            <button onClick={() => setOledMode(!oledMode)} className="mt-4 w-full p-2 rounded bg-gray-800 text-gray-400 text-xs flex justify-center gap-2"><Icons.Moon/> MODO OLED</button>
+                        <div className="hidden md:block p-4 border-t border-dyn bg-base/50">
+                            <div className="text-xs text-gray-400 font-bold mb-2">META MENSUAL</div><GCodeProgress percent={progressPercent} /><div className="flex justify-between text-[10px] mt-1 text-gray-500"><span>${stats.grandTotalNet.toFixed(0)}</span><span>${config.monthlyGoal}</span></div>
+                            <button onClick={() => setOledMode(!oledMode)} className="mt-4 w-full p-2 rounded bg-base text-gray-400 text-xs flex justify-center gap-2 border border-dyn"><Icons.Moon/> {oledMode ? 'MODO NORMAL' : 'MODO OLED'}</button>
                         </div>
                     </div>
 
-                    {/* === MAIN CONTENT AREA === */}
-                    <div className="flex-1 flex flex-col h-screen overflow-hidden relative">
-                        {/* Mobile Nav (Bottom Fixed) */}
-                        <div className="md:hidden fixed bottom-0 left-0 w-full bg-slate-950 border-t border-gray-800 grid grid-cols-6 gap-1 p-2 z-50">
+                    {/* MAIN CONTENT */}
+                    <div className="flex-1 flex flex-col h-screen overflow-hidden relative bg-base">
+                        <div className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-dyn grid grid-cols-6 gap-1 p-2 z-50">
                             {[{id:'calculator', i:<Icons.Calc/>}, {id:'inventory', i:<Icons.Box/>}, {id:'catalog', i:<Icons.Catalog/>}, {id:'stats', i:<Icons.Stats/>}, {id:'history', i:<Icons.History/>}, {id:'config', i:<Icons.Config/>}].map(btn => (<button key={btn.id} onClick={() => setView(btn.id)} className={`p-2 rounded flex justify-center items-center ${view === btn.id ? 'bg-theme text-white' : 'bg-transparent text-gray-500'}`}>{btn.i}</button>))}
                         </div>
 
-                        {/* Scrollable Content */}
                         <div className="flex-1 overflow-y-auto p-4 pb-20 md:pb-4 scrollbar-hide">
-                            <div className="max-w-6xl mx-auto"> {/* Wide container for PC */}
+                            <div className="max-w-6xl mx-auto">
                                 
-                                {/* CALCULATOR (Same logic as previous, ensuring responsive layout) */}
+                                {/* CALCULATOR */}
                                 {view === 'calculator' && (
                                     <div className="flex flex-col md:flex-row gap-6 animate-fade-in">
                                         <div className="flex-1 space-y-4 order-2 md:order-1">
-                                            {/* ... Calculator Inputs ... */}
-                                            {/* Keeping same structure as V17 but verifying responsiveness */}
-                                             <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 space-y-3">
-                                                <h3 className="text-xs font-cyber text-gray-500 mb-2 border-b border-gray-700 pb-1">DETALLES BÁSICOS</h3>
-                                                <div className="flex gap-2">
-                                                    <div className="flex-1"><label className="label-fixed">NOMBRE</label><input value={printData.pieceName} onChange={e => setPrintData({...printData, pieceName: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
-                                                    <div className="w-16"><label className="label-fixed">#</label><input type="number" value={printData.quantity} onChange={e => setPrintData({...printData, quantity: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white text-center" /></div>
-                                                </div>
+                                             <div className="bg-surface border border-dyn rounded-xl p-4 space-y-3">
+                                                <div className="flex gap-2"><div className="flex-1"><label className="label-fixed">NOMBRE</label><input value={printData.pieceName} onChange={e => setPrintData({...printData, pieceName: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div><div className="w-16"><label className="label-fixed">#</label><input type="number" value={printData.quantity} onChange={e => setPrintData({...printData, quantity: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-center" /></div></div>
                                                 <div className="grid grid-cols-2 gap-2">
-                                                    <div><label className="label-fixed">MATERIAL</label><select value={printData.selectedMaterialId} onChange={e => setPrintData({...printData, selectedMaterialId: e.target.value, selectedInventoryId: ''})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white text-xs">{DEFAULT_MATERIALS.map(m => <option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
-                                                    <div><label className="label-fixed">IMPRESORA</label><select value={printData.selectedPrinterId} onChange={e => setPrintData({...printData, selectedPrinterId: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white text-xs">{config.printers.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+                                                    <div><label className="label-fixed">MATERIAL</label><select value={printData.selectedMaterialId} onChange={e => setPrintData({...printData, selectedMaterialId: e.target.value, selectedInventoryId: ''})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-xs">{DEFAULT_MATERIALS.map(m => <option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
+                                                    <div><label className="label-fixed">IMPRESORA</label><select value={printData.selectedPrinterId} onChange={e => setPrintData({...printData, selectedPrinterId: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-xs">{config.printers.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
                                                 </div>
-                                                <div><label className="label-fixed">STOCK</label><div className="flex overflow-x-auto gap-2 pb-1">{inventory.filter(i => i.matId == printData.selectedMaterialId).length === 0 && <div className="text-xs text-gray-500">Sin stock</div>}{inventory.filter(i => i.matId == printData.selectedMaterialId).map(i => (<div key={i.id} onClick={() => setPrintData({...printData, selectedInventoryId: i.id})} className={`flex-shrink-0 p-2 rounded border cursor-pointer min-w-[80px] text-center transition-all ${printData.selectedInventoryId == i.id ? 'border-theme bg-gray-700' : 'border-gray-600 bg-gray-900'}`}><div className="text-xs font-bold text-white truncate">{i.color}</div><div className="text-[10px] text-gray-400">{i.currentWeight}g</div></div>))}</div></div>
+                                                <div><label className="label-fixed">STOCK</label><div className="flex overflow-x-auto gap-2 pb-1">{inventory.filter(i => i.matId == printData.selectedMaterialId).length === 0 && <div className="text-xs text-gray-500">Sin stock</div>}{inventory.filter(i => i.matId == printData.selectedMaterialId).map(i => (<div key={i.id} onClick={() => setPrintData({...printData, selectedInventoryId: i.id})} className={`flex-shrink-0 p-2 rounded border cursor-pointer min-w-[80px] text-center transition-all ${printData.selectedInventoryId == i.id ? 'border-theme bg-white/10' : 'border-dyn bg-base'}`}><div className="text-xs font-bold text-white truncate">{i.color}</div><div className="text-[10px] text-gray-400">{i.currentWeight}g</div></div>))}</div></div>
                                             </div>
-
-                                            <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 space-y-3">
+                                            <div className="bg-surface border border-dyn rounded-xl p-4 space-y-3">
                                                  <div className="grid grid-cols-3 gap-2">
-                                                    <div><label className="label-fixed">GRAMOS</label><input type="number" value={printData.grams} onChange={e => setPrintData({...printData, grams: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
-                                                    <div><label className="label-fixed">HORAS</label><input type="number" value={printData.hours} onChange={e => setPrintData({...printData, hours: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
-                                                    <div><label className="label-fixed">MIN</label><input type="number" value={printData.minutes} onChange={e => setPrintData({...printData, minutes: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
+                                                    <div><label className="label-fixed">GRAMOS</label><input type="number" value={printData.grams} onChange={e => setPrintData({...printData, grams: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div>
+                                                    <div><label className="label-fixed">HORAS</label><input type="number" value={printData.hours} onChange={e => setPrintData({...printData, hours: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div>
+                                                    <div><label className="label-fixed">MIN</label><input type="number" value={printData.minutes} onChange={e => setPrintData({...printData, minutes: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div>
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-2">
-                                                    <div><label className="label-fixed">POST (MIN)</label><input type="number" value={printData.postProcessingMin} onChange={e => setPrintData({...printData, postProcessingMin: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
-                                                    <div><label className="label-fixed">ENVÍO ($)</label><input type="number" value={printData.shippingCost} onChange={e => setPrintData({...printData, shippingCost: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white" /></div>
+                                                    <div><label className="label-fixed">POST (MIN)</label><input type="number" value={printData.postProcessingMin} onChange={e => setPrintData({...printData, postProcessingMin: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div>
+                                                    <div><label className="label-fixed">ENVÍO ($)</label><input type="number" value={printData.shippingCost} onChange={e => setPrintData({...printData, shippingCost: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white" /></div>
                                                 </div>
                                             </div>
-
-                                            <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
-                                                <div className="flex justify-between items-center mb-2"><label className="label-fixed text-white">MULTI-MATERIAL (EXTRAS)</label><button onClick={() => setPrintData({...printData, isMultiColor: !printData.isMultiColor})} className={`text-[10px] px-2 rounded ${printData.isMultiColor ? 'bg-theme text-white' : 'bg-gray-700 text-gray-400'}`}><Icons.Palette/></button></div>
-                                                {printData.isMultiColor && <div className="space-y-2">{printData.extraFilaments.map((fil, idx) => (<div key={idx} className="flex gap-2 items-center"><div className="flex-1"><select value={fil.invId} onChange={(e) => updateExtraFilament(idx, 'invId', e.target.value)} className="w-full bg-gray-900 border-gray-600 rounded text-xs text-white p-1"><option value="">Rollo...</option>{inventory.map(inv => { const mat = DEFAULT_MATERIALS.find(m => m.id == inv.matId); return <option key={inv.id} value={inv.id}>{mat.icon} {mat.name} - {inv.color} ({inv.currentWeight}g)</option> })}</select></div><input type="number" placeholder="g" value={fil.grams} onChange={(e) => updateExtraFilament(idx, 'grams', e.target.value)} className="w-16 bg-gray-900 border-gray-600 rounded text-xs text-white p-1"/><button onClick={() => removeExtraFilament(idx)} className="text-red-400"><Icons.X/></button></div>))}<button onClick={addExtraFilament} className="text-[10px] text-theme">+ Agregar Filamento</button></div>}
+                                            <div className="bg-surface border border-dyn rounded-xl p-4">
+                                                <div className="flex justify-between items-center mb-2"><label className="label-fixed text-white">MULTI-MATERIAL</label><button onClick={() => setPrintData({...printData, isMultiColor: !printData.isMultiColor})} className={`text-[10px] px-2 rounded ${printData.isMultiColor ? 'bg-theme text-white' : 'bg-white/10 text-gray-400'}`}><Icons.Palette/></button></div>
+                                                {printData.isMultiColor && <div className="space-y-2">{printData.extraFilaments.map((fil, idx) => (<div key={idx} className="flex gap-2 items-center"><div className="flex-1"><select value={fil.invId} onChange={(e) => updateExtraFilament(idx, 'invId', e.target.value)} className="w-full input-dyn border-dyn rounded text-xs text-white p-1"><option value="">Rollo...</option>{inventory.map(inv => { const mat = DEFAULT_MATERIALS.find(m => m.id == inv.matId); return <option key={inv.id} value={inv.id}>{mat.icon} {mat.name} - {inv.color} ({inv.currentWeight}g)</option> })}</select></div><input type="number" placeholder="g" value={fil.grams} onChange={(e) => updateExtraFilament(idx, 'grams', e.target.value)} className="w-16 input-dyn border-dyn rounded text-xs text-white p-1"/><button onClick={() => removeExtraFilament(idx)} className="text-red-400"><Icons.X/></button></div>))}<button onClick={addExtraFilament} className="text-[10px] text-theme">+ Agregar Filamento</button></div>}
                                             </div>
-
                                             <button onClick={addToCart} className="w-full bg-theme hover:opacity-80 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-transform">AGREGAR AL CARRITO</button>
                                         </div>
                                         <div className="md:w-80 flex-shrink-0 space-y-4 order-1 md:order-2">
-                                            <TiltCard className="bg-gray-800 border border-gray-700 rounded-xl p-5 relative md:sticky md:top-4">
+                                            <TiltCard className="bg-surface border border-dyn rounded-xl p-5 relative md:sticky md:top-4">
                                                  <div className="flex justify-between items-end mb-2"><span className="text-xs text-gray-400 font-bold">COTIZACIÓN</span><span className="text-4xl font-cyber text-white neon-text">${result.totalPrice.toFixed(2)}</span></div>
-                                                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-gray-700 pt-3 mt-2">
+                                                <div className="grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-dyn pt-3 mt-2">
                                                     <div className="flex justify-between"><span>Mat:</span><span className="text-gray-300">${result.breakdown.mat.toFixed(2)}</span></div>
                                                     <div className="flex justify-between"><span>Luz:</span><span className="text-gray-300">${result.breakdown.elec.toFixed(2)}</span></div>
                                                     <div className="flex justify-between"><span>Mano:</span><span className="text-gray-300">${result.breakdown.labor.toFixed(2)}</span></div>
                                                     <div className="flex justify-between"><span>Depr:</span><span className="text-gray-300">${result.breakdown.maint.toFixed(2)}</span></div>
-                                                    <div className="flex justify-between col-span-2 text-green-400 font-bold border-t border-gray-700 pt-1 mt-1"><span>GANANCIA:</span><span>${result.breakdown.profit.toFixed(2)}</span></div>
+                                                    <div className="flex justify-between col-span-2 text-green-400 font-bold border-t border-dyn pt-1 mt-1"><span>GANANCIA:</span><span>${result.breakdown.profit.toFixed(2)}</span></div>
                                                 </div>
                                                 <div className="text-[10px] text-gray-500 mt-2 text-right">Total: {result.totalTimeHours.toFixed(1)}h ({result.daysToFinish} días)</div>
                                                 {result.stockAlert && <div className="mt-2 bg-red-900/50 text-red-200 p-2 rounded flex items-center gap-2 text-xs animate-pulse border border-red-500"><Icons.Alert/> Falta {result.stockAlert.deficit}g</div>}
                                             </TiltCard>
-                                            {cart.length > 0 && (<div className="bg-gray-900 border border-gray-700 rounded-xl p-4"><h3 className="text-xs text-gray-400 font-bold mb-2">EN COLA ({cart.length})</h3>{cart.map((item, idx) => (<div key={idx} className="flex justify-between text-sm text-white mb-1"><span>{item.quantity}x {item.pieceName}</span><span className="text-theme">${item.result.totalPrice.toFixed(0)}</span></div>))}<button onClick={confirmSale} className="w-full mt-2 bg-green-600 text-white py-2 rounded font-bold text-xs transform active:scale-95 transition-transform">CONFIRMAR VENTA 🎊</button></div>)}
+                                            {cart.length > 0 && (<div className="bg-surface border border-dyn rounded-xl p-4"><h3 className="text-xs text-gray-400 font-bold mb-2">EN COLA ({cart.length})</h3>{cart.map((item, idx) => (<div key={idx} className="flex justify-between text-sm text-white mb-1"><span>{item.quantity}x {item.pieceName}</span><span className="text-theme">${item.result.totalPrice.toFixed(0)}</span></div>))}<button onClick={confirmSale} className="w-full mt-2 bg-green-600 text-white py-2 rounded font-bold text-xs transform active:scale-95 transition-transform">CONFIRMAR VENTA 🎊</button></div>)}
                                         </div>
                                     </div>
                                 )}
 
-                                {/* CATALOG (GRID RESPONSIVE - UPDATED) */}
+                                {/* CATALOG */}
                                 {view === 'catalog' && (
                                     <div className="space-y-4 animate-fade-in">
-                                        <button onClick={() => setManualFormOpen(!manualFormOpen)} className="w-full bg-purple-600 text-white p-3 rounded-xl font-bold text-sm flex justify-center gap-2 items-center"><Icons.Plus/> NUEVO PRODUCTO</button>
+                                        <button onClick={() => setManualFormOpen(!manualFormOpen)} className="w-full bg-purple-600 text-white p-3 rounded-xl font-bold text-sm flex justify-center gap-2 items-center"><Icons.Plus/> {editingCatalogId ? 'EDITAR PRODUCTO' : 'NUEVO PRODUCTO'}</button>
                                         {manualFormOpen && (
-                                            <div className="bg-gray-800 p-4 rounded-xl border border-purple-500 text-sm space-y-4 max-w-2xl mx-auto">
-                                                <input placeholder="Nombre" value={manualProd.name} onChange={e => setManualProd({...manualProd, name: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white"/>
-                                                
-                                                {/* Media Upload Area */}
-                                                <div className="border border-dashed border-gray-600 rounded p-4 text-center relative h-64 flex flex-col items-center justify-center bg-gray-900/50 overflow-hidden">
+                                            <div className="bg-surface p-4 rounded-xl border border-purple-500 text-sm space-y-4 max-w-2xl mx-auto">
+                                                <input placeholder="Nombre" value={manualProd.name} onChange={e => setManualProd({...manualProd, name: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white"/>
+                                                <div className="border border-dashed border-dyn rounded p-4 text-center relative h-64 flex flex-col items-center justify-center bg-base overflow-hidden">
                                                     {manualProd.stlFile ? (
                                                         <div className="w-full h-full relative">
-                                                             <StlViewer file={manualProd.stlFile} onSnapshot={(img) => !manualProd.manualImage && setManualProd(p => ({...p, image: img}))} />
+                                                             <StlViewer file={manualProd.stlFile} onSnapshot={(img) => { if(!manualProd.manualImage) { setManualProd(p => ({...p, image: img})); setSnapshotPending(false); } }} />
                                                              <button onClick={() => setManualProd({...manualProd, stlFile: null})} className="absolute top-2 right-2 bg-red-500/80 text-white p-1 rounded-full z-10"><Icons.Trash/></button>
+                                                             {snapshotPending && <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">Procesando 3D...</div>}
                                                         </div>
                                                     ) : manualProd.image ? (
                                                         <div className="w-full h-full relative">
@@ -444,43 +491,38 @@
                                                         </div>
                                                     ) : (
                                                         <div className="flex flex-col gap-3 w-full px-10">
-                                                            <div onClick={() => stlInputRef.current.click()} className="text-gray-500 cursor-pointer hover:text-purple-400 flex flex-col items-center border border-gray-700 p-4 rounded-lg hover:bg-gray-800 transition-colors w-full">
-                                                                <Icons.Cube/> <span className="text-xs mt-2 font-bold">CARGAR STL (3D)</span>
-                                                            </div>
+                                                            <div onClick={() => stlInputRef.current.click()} className="text-gray-500 cursor-pointer hover:text-purple-400 flex flex-col items-center border border-dyn p-4 rounded-lg hover:bg-white/5 transition-colors w-full"><Icons.Cube/> <span className="text-xs mt-2 font-bold">CARGAR STL (3D)</span></div>
                                                             <div className="text-[10px] text-gray-600">- O -</div>
-                                                            <div onClick={() => fileInputRef.current.click()} className="text-gray-500 cursor-pointer hover:text-green-400 flex flex-col items-center border border-gray-700 p-4 rounded-lg hover:bg-gray-800 transition-colors w-full">
-                                                                <Icons.Image/> <span className="text-xs mt-2 font-bold">SUBIR IMAGEN</span>
-                                                            </div>
+                                                            <div onClick={() => fileInputRef.current.click()} className="text-gray-500 cursor-pointer hover:text-green-400 flex flex-col items-center border border-dyn p-4 rounded-lg hover:bg-white/5 transition-colors w-full"><Icons.Image/> <span className="text-xs mt-2 font-bold">SUBIR IMAGEN</span></div>
                                                         </div>
                                                     )}
                                                     <input type="file" ref={stlInputRef} className="hidden" accept=".stl" onChange={handleStlUpload}/>
-                                                    <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => {
-                                                        if(e.target.files[0]){ 
-                                                            const r = new FileReader(); 
-                                                            r.onload = (ev) => setManualProd(p => ({...p, image: ev.target.result, manualImage: true, stlFile: null})); 
-                                                            r.readAsDataURL(e.target.files[0]); 
-                                                        }
-                                                    }}/>
+                                                    <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => { if(e.target.files[0]){ const r = new FileReader(); r.onload = (ev) => setManualProd(p => ({...p, image: ev.target.result, manualImage: true, stlFile: null})); r.readAsDataURL(e.target.files[0]); }}}/>
                                                 </div>
-
                                                 <div className="grid grid-cols-3 gap-4">
-                                                    <div><label className="label-fixed">PESO (g)</label><input type="number" value={manualProd.grams} onChange={e => setManualProd({...manualProd, grams: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white"/></div>
-                                                    <div><label className="label-fixed">HORAS</label><input type="number" value={manualProd.hours} onChange={e => setManualProd({...manualProd, hours: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white"/></div>
-                                                    <div><label className="label-fixed">MIN</label><input type="number" value={manualProd.minutes} onChange={e => setManualProd({...manualProd, minutes: e.target.value})} className="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white"/></div>
+                                                    <div><label className="label-fixed">PESO (g)</label><input type="number" value={manualProd.grams} onChange={e => setManualProd({...manualProd, grams: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white"/></div>
+                                                    <div><label className="label-fixed">HORAS</label><input type="number" value={manualProd.hours} onChange={e => setManualProd({...manualProd, hours: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white"/></div>
+                                                    <div><label className="label-fixed">MIN</label><input type="number" value={manualProd.minutes} onChange={e => setManualProd({...manualProd, minutes: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white"/></div>
                                                 </div>
-                                                <button onClick={saveManualToCatalog} className="w-full bg-green-600 text-white p-2 rounded font-bold">GUARDAR</button>
+                                                <div className="flex gap-2">
+                                                    <button onClick={saveManualToCatalog} disabled={snapshotPending} className={`flex-1 text-white p-2 rounded font-bold ${snapshotPending ? 'bg-gray-500' : 'bg-green-600'}`}>{snapshotPending ? 'ESPERANDO 3D...' : 'GUARDAR'}</button>
+                                                    {editingCatalogId && <button onClick={() => {setManualFormOpen(false); setEditingCatalogId(null); setManualProd({ name: '', grams: 0, hours: 0, minutes: 0, image: null, stlFile: null });}} className="text-red-400 text-xs px-4">Cancelar</button>}
+                                                </div>
                                             </div>
                                         )}
                                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                             {catalog.map(item => (
-                                                <TiltCard key={item.id} className="bg-gray-800 border border-gray-700 rounded-xl cursor-pointer relative overflow-hidden h-48 group">
-                                                    <div onClick={() => loadFromCatalog(item)} className="w-full h-full flex flex-col">
-                                                        <div className="flex-1 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                                                <TiltCard key={item.id} className="bg-surface border border-dyn rounded-xl cursor-pointer relative overflow-hidden h-48 group">
+                                                    <div className="w-full h-full flex flex-col">
+                                                        <div onClick={() => loadFromCatalog(item)} className="flex-1 bg-base relative overflow-hidden flex items-center justify-center">
                                                             {item.image ? <img src={item.image} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" /> : <div className="text-gray-600"><Icons.Box/></div>}
                                                         </div>
-                                                        <div className="p-3 bg-gray-800 z-10">
-                                                            <div className="font-bold text-white text-sm truncate">{item.name}</div>
-                                                            <div className="text-[10px] text-gray-400 flex justify-between mt-1"><span>{item.data.grams}g</span><span>{item.data.hours}h{item.data.minutes}m</span></div>
+                                                        <div className="p-3 bg-surface z-10 flex justify-between items-center">
+                                                            <div className="overflow-hidden">
+                                                                <div className="font-bold text-white text-sm truncate">{item.name}</div>
+                                                                <div className="text-[10px] text-gray-400 flex gap-2"><span>{item.data.grams}g</span><span>{item.data.hours}h{item.data.minutes}m</span></div>
+                                                            </div>
+                                                            <button onClick={(e) => {e.stopPropagation(); editCatalogItem(item);}} className="text-gray-500 hover:text-yellow-400"><Icons.Edit/></button>
                                                         </div>
                                                     </div>
                                                 </TiltCard>
@@ -489,17 +531,58 @@
                                     </div>
                                 )}
 
-                                {/* INVENTORY & STATS & HISTORY & CONFIG (Same as before but verified inside flex container) */}
+                                {/* CONFIG (FIXED PRINTER EDIT) */}
+                                {view === 'config' && (
+                                    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+                                        <div className="bg-surface p-6 rounded-xl border border-dyn">
+                                            <h3 className="text-sm text-gray-300 font-bold mb-4 border-b border-dyn pb-2">FLOTA DE IMPRESORAS</h3>
+                                            
+                                            {/* Printer List */}
+                                            <div className="space-y-2 mb-4">
+                                                {config.printers.map(p => (
+                                                    <div key={p.id} className="flex justify-between items-center bg-base p-3 rounded text-sm text-white">
+                                                        <span>{p.name} ({p.watts}W - ${p.price})</span>
+                                                        <div className="flex gap-2">
+                                                            <button onClick={() => startEditPrinter(p)} className="text-yellow-400"><Icons.Edit/></button>
+                                                            <button onClick={() => deletePrinter(p.id)} className="text-red-400"><Icons.Trash/></button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Printer Form */}
+                                            <div className="grid grid-cols-3 gap-2 mt-2 p-2 bg-base rounded border border-dyn">
+                                                <input placeholder="Nom" value={newPrinter.name} onChange={e => setNewPrinter({...newPrinter, name: e.target.value})} className="input-dyn w-full border border-dyn p-2 rounded text-xs col-span-3"/>
+                                                <input placeholder="W" type="number" value={newPrinter.watts} onChange={e => setNewPrinter({...newPrinter, watts: e.target.value})} className="input-dyn w-full border border-dyn p-2 rounded text-xs"/>
+                                                <input placeholder="$" type="number" value={newPrinter.price} onChange={e => setNewPrinter({...newPrinter, price: e.target.value})} className="input-dyn w-full border border-dyn p-2 rounded text-xs"/>
+                                                <button onClick={addPrinter} className={`col-span-3 rounded text-xs font-bold py-2 text-white ${editingPrinterId ? 'bg-yellow-600' : 'bg-theme'}`}>{editingPrinterId ? 'ACTUALIZAR IMPRESORA' : 'AGREGAR IMPRESORA'}</button>
+                                                {editingPrinterId && <button onClick={() => {setEditingPrinterId(null); setNewPrinter({name:'',watts:350,price:0})}} className="col-span-3 text-[10px] text-red-400 text-center">Cancelar Edición</button>}
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-surface p-6 rounded-xl border border-dyn">
+                                            <h3 className="text-sm text-gray-300 font-bold mb-4 border-b border-dyn pb-2">METAS Y COSTOS</h3>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div><label className="label-fixed">META ($)</label><input type="number" value={config.monthlyGoal} onChange={e => setConfig({...config, monthlyGoal: e.target.value})} className="w-full input-dyn border border-dyn p-3 rounded"/></div>
+                                                <div><label className="label-fixed">kWh ($)</label><input type="number" value={config.kwhCost} onChange={e => setConfig({...config, kwhCost: e.target.value})} className="w-full input-dyn border border-dyn p-3 rounded"/></div>
+                                                <div><label className="label-fixed">HRS/DÍA</label><input type="number" value={config.dailyHours} onChange={e => setConfig({...config, dailyHours: e.target.value})} className="w-full input-dyn border border-dyn p-3 rounded"/></div>
+                                                <div><label className="label-fixed">DÍAS/MES</label><input type="number" value={config.daysPerMonth} onChange={e => setConfig({...config, daysPerMonth: e.target.value})} className="w-full input-dyn border border-dyn p-3 rounded"/></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* INVENTORY */}
                                 {view === 'inventory' && (
                                     <div className="space-y-6 animate-fade-in">
-                                        <div className={`bg-blue-900/10 border p-4 rounded-xl max-w-2xl mx-auto ${editingInvId ? 'border-yellow-500' : 'border-blue-500/30'}`}>
+                                        <div className={`bg-base border p-4 rounded-xl max-w-2xl mx-auto ${editingInvId ? 'border-yellow-500' : 'border-blue-500/30'}`}>
                                             <h3 className={`${editingInvId ? 'text-yellow-400' : 'text-blue-400'} font-bold text-xs mb-4 flex items-center gap-2`}><Icons.Plus/> {editingInvId ? 'EDITAR ROLLO' : 'AGREGAR ROLLO'}</h3>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                                <div className="md:col-span-2"><label className="label-fixed">MATERIAL</label><select value={invForm.matId} onChange={e => setInvForm({...invForm, matId: e.target.value})} className="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white text-sm">{DEFAULT_MATERIALS.map(m => <option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
-                                                <div><label className="label-fixed">COLOR</label><input value={invForm.color} onChange={e => setInvForm({...invForm, color: e.target.value})} className="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white text-sm" /></div>
-                                                <div><label className="label-fixed">COSTO ($)</label><input type="number" value={invForm.rollCost} onChange={e => setInvForm({...invForm, rollCost: e.target.value})} className="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white text-sm" /></div>
-                                                <div><label className="label-fixed">PESO INICIAL</label><input type="number" value={invForm.initialWeight} onChange={e => setInvForm({...invForm, initialWeight: e.target.value})} className="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white text-sm" /></div>
-                                                <div><label className="label-fixed">QUEDA</label><input type="number" value={invForm.currentWeight} onChange={e => setInvForm({...invForm, currentWeight: e.target.value})} className="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white text-sm" /></div>
+                                                <div className="md:col-span-2"><label className="label-fixed">MATERIAL</label><select value={invForm.matId} onChange={e => setInvForm({...invForm, matId: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-sm">{DEFAULT_MATERIALS.map(m => <option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
+                                                <div><label className="label-fixed">COLOR</label><input value={invForm.color} onChange={e => setInvForm({...invForm, color: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-sm" /></div>
+                                                <div><label className="label-fixed">COSTO ($)</label><input type="number" value={invForm.rollCost} onChange={e => setInvForm({...invForm, rollCost: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-sm" /></div>
+                                                <div><label className="label-fixed">PESO INICIAL</label><input type="number" value={invForm.initialWeight} onChange={e => setInvForm({...invForm, initialWeight: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-sm" /></div>
+                                                <div><label className="label-fixed">QUEDA</label><input type="number" value={invForm.currentWeight} onChange={e => setInvForm({...invForm, currentWeight: e.target.value})} className="w-full input-dyn border border-dyn rounded p-2 text-white text-sm" /></div>
                                             </div>
                                             <button onClick={saveInventory} className={`w-full text-white py-3 rounded font-bold ${editingInvId ? 'bg-yellow-600' : 'bg-blue-600'}`}>{editingInvId ? 'ACTUALIZAR' : 'GUARDAR'}</button>
                                             {editingInvId && <button onClick={() => {setEditingInvId(null); setInvForm({ matId: 1, color: '', rollCost: 300, initialWeight: 1000, currentWeight: 1000, count: 1 })}} className="w-full text-red-400 text-xs mt-2">Cancelar</button>}
@@ -509,7 +592,7 @@
                                                 const mat = DEFAULT_MATERIALS.find(m => m.id == item.matId);
                                                 let color = 'border-blue-500'; if(item.currentWeight < 200) color = 'border-red-500'; else if(item.currentWeight < 500) color = 'border-orange-500';
                                                 return (
-                                                    <div key={item.id} className={`bg-gray-800 p-3 rounded-xl border-l-4 ${color} flex justify-between items-center`}>
+                                                    <div key={item.id} className={`bg-surface p-3 rounded-xl border-l-4 ${color} flex justify-between items-center`}>
                                                         <div><div className="font-bold text-sm text-white">{mat.icon} {item.color}</div><div className="text-xs text-gray-400">{item.currentWeight}g / {item.initialWeight}g</div></div>
                                                         <div className="flex gap-2"><button onClick={()=> {setInvForm(item); setEditingInvId(item.id)}} className="text-yellow-400"><Icons.Edit/></button><button onClick={()=>setInventory(inventory.filter(i=>i.id!==item.id))} className="text-red-400"><Icons.Trash/></button></div>
                                                     </div>
@@ -518,59 +601,41 @@
                                         </div>
                                     </div>
                                 )}
+
+                                {/* HISTORY (OLED Compatible) */}
+                                {view === 'history' && (
+                                    <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
+                                        {history.map(item => (
+                                            <div key={item.id} className="bg-surface p-4 rounded-xl border-l-4 border-theme flex justify-between items-center">
+                                                <div><div className="text-xs text-gray-400">{new Date(item.date).toLocaleDateString()}</div><div className="text-green-400 font-bold text-xl">${item.total.toFixed(0)}</div><div className="text-xs text-gray-500">{item.items.length} Items</div></div>
+                                                <button onClick={() => {setLabelData(item); setTimeout(()=>window.print(),500);}} className="bg-gray-700 text-white p-2 rounded"><Icons.Printer/></button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* STATS (OLED Compatible) */}
                                 {view === 'stats' && (
                                     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
-                                        <h2 className="text-center text-theme font-cyber mb-4">ROI (GANANCIA NETA)</h2>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {config.printers.map((p, idx) => {
                                                 const netProfit = stats.printerROI[p.id] ? stats.printerROI[p.id].net : 0;
                                                 const roiPercent = p.price > 0 ? Math.min((netProfit / p.price) * 100, 100) : 100;
                                                 return (
-                                                    <TiltCard key={idx} className="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                                                    <TiltCard key={idx} className="bg-surface p-6 rounded-xl border border-dyn">
                                                         <div className="flex justify-between text-lg text-white mb-4"><span className="font-bold">{p.name}</span><span className="text-green-400">${netProfit.toFixed(0)} / ${p.price}</span></div>
-                                                        <div className="w-full h-4 bg-gray-900 rounded-full overflow-hidden relative mb-2"><GCodeProgress percent={roiPercent} color="bg-gradient-to-r from-purple-500 to-cyan-500"/></div>
+                                                        <div className="w-full h-4 bg-base rounded-full overflow-hidden relative mb-2"><GCodeProgress percent={roiPercent} color="bg-gradient-to-r from-purple-500 to-cyan-500"/></div>
                                                         <div className="text-xs text-gray-500 text-center">{roiPercent >= 100 ? '¡PAGADA! 🚀' : `Faltan $${(p.price - netProfit).toFixed(0)}`}</div>
                                                     </TiltCard>
                                                 )
                                             })}
                                         </div>
-                                        <TiltCard className="bg-gray-900 p-8 rounded-xl border border-green-500/30 text-center mt-8">
+                                        <TiltCard className="bg-surface p-8 rounded-xl border border-green-500/30 text-center mt-8">
                                             <div className="text-sm text-gray-400 font-bold mb-2">ROI NETO TOTAL</div><div className="text-5xl font-cyber text-green-400 neon-text">${stats.grandTotalNet.toFixed(0)}</div>
                                         </TiltCard>
                                     </div>
                                 )}
-                                {(view === 'config' || view === 'history') && (
-                                    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-                                        {view === 'config' ? (
-                                            <div className="bg-gray-800 p-6 rounded-xl border border-gray-700">
-                                                <h3 className="text-sm text-gray-300 font-bold mb-4 border-b border-gray-700 pb-2">FINANZAS & FLOTA</h3>
-                                                <div className="grid grid-cols-2 gap-4 mb-6">
-                                                    <div><label className="label-fixed">META ($)</label><input type="number" value={config.monthlyGoal} onChange={e => setConfig({...config, monthlyGoal: e.target.value})} className="w-full bg-gray-900 p-3 text-white rounded"/></div>
-                                                    <div><label className="label-fixed">kWh ($)</label><input type="number" value={config.kwhCost} onChange={e => setConfig({...config, kwhCost: e.target.value})} className="w-full bg-gray-900 p-3 text-white rounded"/></div>
-                                                    <div><label className="label-fixed">HRS/DÍA</label><input type="number" value={config.dailyHours} onChange={e => setConfig({...config, dailyHours: e.target.value})} className="w-full bg-gray-900 p-3 text-white rounded"/></div>
-                                                    <div><label className="label-fixed">DÍAS/MES</label><input type="number" value={config.daysPerMonth} onChange={e => setConfig({...config, daysPerMonth: e.target.value})} className="w-full bg-gray-900 p-3 text-white rounded"/></div>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <label className="label-fixed">IMPRESORAS</label>
-                                                    {config.printers.map(p => (<div key={p.id} className="flex justify-between items-center bg-gray-900 p-3 rounded text-sm text-white"><span>{p.name} ({p.watts}W)</span><div className="flex gap-2"><button onClick={() => deletePrinter(p.id)} className="text-red-400"><Icons.Trash/></button></div></div>))}
-                                                    <div className="grid grid-cols-3 gap-2 mt-2">
-                                                        <input placeholder="Nom" value={newPrinter.name} onChange={e => setNewPrinter({...newPrinter, name: e.target.value})} className="bg-gray-700 text-white p-2 rounded text-xs col-span-3"/>
-                                                        <input placeholder="W" type="number" value={newPrinter.watts} onChange={e => setNewPrinter({...newPrinter, watts: e.target.value})} className="bg-gray-700 text-white p-2 rounded text-xs"/>
-                                                        <input placeholder="$" type="number" value={newPrinter.price} onChange={e => setNewPrinter({...newPrinter, price: e.target.value})} className="bg-gray-700 text-white p-2 rounded text-xs"/>
-                                                        <button onClick={addPrinter} className="col-span-3 rounded text-xs font-bold py-2 bg-theme text-white">AGREGAR IMPRESORA</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            history.map(item => (
-                                                <div key={item.id} className="bg-gray-800 p-4 rounded-xl border-l-4 border-theme flex justify-between items-center">
-                                                    <div><div className="text-xs text-gray-400">{new Date(item.date).toLocaleDateString()}</div><div className="text-green-400 font-bold text-xl">${item.total.toFixed(0)}</div><div className="text-xs text-gray-500">{item.items.length} Items</div></div>
-                                                    <button onClick={() => {setLabelData(item); setTimeout(()=>window.print(),500);}} className="bg-gray-700 text-white p-2 rounded"><Icons.Printer/></button>
-                                                </div>
-                                            ))
-                                        )}
-                                    </div>
-                                )}
+
                             </div>
                         </div>
                     </div>
